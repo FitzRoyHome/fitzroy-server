@@ -4,3 +4,13 @@ server:
   readTimeout: 15s
   writeTimeout: 15s
   idleTimeout: 60s
+postgres:
+  name: fitzroy
+  host: postgres
+  port: 5432
+  user: fitzroy_user
+  password: fitzroy_12345
+  sslmode: disable
+  maxOpenConns: 10
+  maxIdleConns: 10
+  maxIdleTime: 15m

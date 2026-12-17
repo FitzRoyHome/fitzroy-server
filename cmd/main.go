@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/FitzRoyHome/fitzroy-server/internal/config"
+	"github.com/FitzRoyHome/fitzroy-server/internal/postgres"
 	"github.com/FitzRoyHome/fitzroy-server/internal/server"
 )
 
@@ -20,15 +21,29 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// Load config
 	cfg, err := config.LoadConfig("./config.yaml")
 	if err != nil {
 		log.Fatalf("failed to load config: %v", err)
 	}
 
+	// Connect to Postgres
+	postgresService, err := postgres.New(&cfg.Postgres)
+	if err != nil {
+		slog.Error("failed to connect to postgres",
+			slog.String("error", err.Error()),
+		)
+		os.Exit(1)
+	}
+	defer func() {
+		slog.Info("closing postgres connection")
+		postgresService.Close()
+	}()
+
+	// Create and run server
 	server := server.NewServer(
 		cfg,
 	)
-
 	slog.Info(
 		"server is running",
 		slog.String("address", fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)),

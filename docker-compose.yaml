@@ -1,0 +1,38 @@
+services:
+  fitzroy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fitzroy-server
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      CONFIG_PATH: /app/config.yaml
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: fitzroy-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fitzroy
+      POSTGRES_USER: fitzroy_user
+      POSTGRES_PASSWORD: fitzroy_12345
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U fitzroy_user -d fitzroy" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
