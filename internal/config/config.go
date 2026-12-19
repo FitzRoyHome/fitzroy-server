@@ -1,6 +1,17 @@
 package config
 
-import "time"
+import (
+	"crypto/rsa"
+	"time"
+)
+
+type Config struct {
+	Server   Server   `yaml:"server"`
+	Postgres Postgres `yaml:"postgres"`
+	JWT      JWT      `yaml:"jwt"`
+	PEM      PEM      `yaml:"pem"`
+	Keys     KeysPair
+}
 
 type Server struct {
 	Host         string        `yaml:"host"`
@@ -22,7 +33,18 @@ type Postgres struct {
 	MaxIdleTime  time.Duration `yaml:"maxIdleTime"`
 }
 
-type Config struct {
-	Server   Server   `yaml:"server"`
-	Postgres Postgres `yaml:"postgres"`
+type JWT struct {
+	AccessTokenTTL  time.Duration `yaml:"accessTokenTTL"`
+	RefreshTokenTTL time.Duration `yaml:"refreshTokenTTL"`
+	Audience        string        `yaml:"audience"`
+}
+
+type PEM struct {
+	PrivPath string `yaml:"privPath"`
+	PubPath  string `yaml:"pubPath"`
+}
+
+type KeysPair struct {
+	PrivateKey *rsa.PrivateKey
+	PublicKey  *rsa.PublicKey
 }

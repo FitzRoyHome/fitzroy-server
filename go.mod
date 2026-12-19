@@ -5,6 +5,8 @@ go 1.27.4
 require go.yaml.in/yaml/v4 v4.0.0
 
 require (
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
 	github.com/jackc/pgx v3.6.2+incompatible // indirect
 	github.com/jmoiron/sqlx v1.4.0 // indirect
 	github.com/mfridman/interpolate v0.2.0 // indirect
